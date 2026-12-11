@@ -1,0 +1,2 @@
+# A program with nothing but comments.
+# EXPECT line 2: got EOF, want PROG_MAIN

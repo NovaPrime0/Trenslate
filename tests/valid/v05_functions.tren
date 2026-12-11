@@ -1,0 +1,30 @@
+# Functions: before and after main, no / several parameters, return with and
+# without a value, call statements ('()' and 'ng' forms), call expressions
+daan "istasyon.h";
+
+route walangParam() {
+    baba;
+}
+
+route kwentaPamasahe(distansya, pasahero) {
+    bagahe kabuuan = 15 + (distansya - 5) * 2;
+    sakali (pasahero > 1 && distansya >= 10) {
+        baba kabuuan * pasahero;
+    }
+    baba kabuuan;
+}
+
+byahe {
+    walangParam();
+    kwentaPamasahe(10, 2);
+    bagahe bayad = kwentaPamasahe(12, tap("Ilan "));
+    announce("Bayad %d", bayad);
+    announce ng "Salamat ", bayad;
+    kuha ng bayad;
+    dulo;
+
+    # functions may also follow 'dulo;', before main's closing brace
+    route paalam(pangalan) {
+        announce ng "Paalam ", pangalan;
+    }
+}

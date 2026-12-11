@@ -1,0 +1,13 @@
+# Malformed calls.
+# EXPECT line 9: got LINE_END, want <LITERAL>
+# EXPECT line 10: got LINE_END, want RPAREN
+# EXPECT line 11: got IDENTIFIER, want ASSIGN
+
+byahe {
+    bagahe x = 1;
+    announce();
+    announce ng ;
+    announce("a", x;
+    announce "walang ng";
+    dulo;
+}

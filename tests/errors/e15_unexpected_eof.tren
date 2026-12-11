@@ -1,0 +1,6 @@
+# The file ends in the middle of a statement.
+# EXPECT line 6: got EOF, want <LITERAL>
+
+byahe {
+    bagahe x = 1;
+    bagahe y =

@@ -1,0 +1,22 @@
+# An error deep inside nested blocks must not disturb the code around it.
+# EXPECT line 11: got LINE_END, want <LITERAL>
+
+route f(n) {
+    hakbang (i mula 0 hanggang n) {
+        habang (i < n) {
+            sakali (i == 2) {
+                tuloy;
+            } liko {
+                bagahe y = i * 2;
+                y = y + ;
+                hinto;
+            }
+        }
+    }
+    baba n;
+}
+
+byahe {
+    f(3);
+    dulo;
+}

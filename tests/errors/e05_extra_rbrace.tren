@@ -1,0 +1,11 @@
+# A stray '}' closes main early, before 'dulo;'.
+# EXPECT line 9: got RBRACE, want PROG_END
+
+byahe {
+    sakali (TRUE) {
+        announce("x");
+    }
+    bagahe y = 1;
+    }
+    dulo;
+}

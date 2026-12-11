@@ -1,0 +1,12 @@
+# An import without a file name, then an import missing its ';'.
+# EXPECT line 6: got LINE_END, want Lit_STRING
+# EXPECT line 9: got PROG_MAIN, want LINE_END
+
+daan "istasyon.h";
+daan;
+daan "sistema.h"
+
+byahe {
+    bagahe x = 1;
+    dulo;
+}

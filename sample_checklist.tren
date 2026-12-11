@@ -3,12 +3,6 @@
 
 daan "istasyon.h";
 
-# [Declaration Statement] - Function Declaration
-route kalkulahin(km) {
-    bagahe dagdag = (km - 5) * 2;
-    baba dagdag;
-}
-
 byahe {
     # [Declaration Statement] - Variable & Constant Declarations
     bagahe distansya;
@@ -24,7 +18,7 @@ byahe {
     bagahe kabuuan = BASE_FARE + (distansya - 5) * 2;
 
     # [Input Statement] (at least 1)
-    bagahe bayad = scan("Ipasok ang bayad ");
+    bagahe bayad = tap("Ipasok ang bayad ");
     kuha ng bayad;
 
     # [Output Statements] - Print String
@@ -57,6 +51,12 @@ byahe {
         announce("Maluwag pa sa tren.");
     }
 
+    habang (ikot < 2) {
+        ikot = ikot + 1;
+        sakali (ikot == 2) {
+            tuloy;
+        }
+    }
     # [Iterative Statement] - For Loop (hakbang) with Nested While Loop (habang)
     hakbang (istasyon mula 1 hanggang 3) {
         bagahe ikot = 0;

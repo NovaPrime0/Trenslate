@@ -1,0 +1,11 @@
+# The if block is never closed, so the parser reaches 'dulo' while still
+# inside it.
+# EXPECT line 10: got PROG_END, want RBRACE
+
+byahe {
+    bagahe x = 1;
+    sakali (x > 0) {
+        x = 2;
+
+    dulo;
+}

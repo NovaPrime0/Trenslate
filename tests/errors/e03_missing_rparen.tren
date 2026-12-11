@@ -1,0 +1,15 @@
+# Missing ')' in an if condition and in a while condition.
+# EXPECT line 7: got LBRACE, want RPAREN
+# EXPECT line 10: got LBRACE, want RPAREN
+
+byahe {
+    bagahe x = 1;
+    sakali (x > 1 {
+        x = 2;
+    }
+    habang (x < 5 {
+        x = x + 1;
+    }
+    x = 0;
+    dulo;
+}

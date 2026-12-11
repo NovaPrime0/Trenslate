@@ -1,0 +1,19 @@
+# Function declaration errors: trailing comma in the parameters, missing '('.
+# The valid function after them must still parse.
+# EXPECT line 5: got RPAREN, want IDENTIFIER
+# EXPECT line 9: got IDENTIFIER, want LPAREN
+route f(a, ) {
+    baba a;
+}
+
+route g a, b) {
+    baba;
+}
+
+route h() {
+    baba 1;
+}
+
+byahe {
+    dulo;
+}

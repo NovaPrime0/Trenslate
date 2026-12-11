@@ -20,6 +20,7 @@ bool errorInProgress;  // Flag to skip expect/match on error
 const char* sourcefile;
 int errCount; 
 bool isEof;
+static bool eofReported;  // an error at EOF was already reported
 FILE* errDump;
 FILE* parserLog;
 
@@ -54,6 +55,7 @@ bool initParser(SymTBL* tbl, const char* sf){
     sourcefile = sf;
     errCount = 0;
     errorInProgress = false;
+    eofReported = false;
     return true;
 }
 
@@ -69,23 +71,34 @@ TokenType peekTok(int i){
 }
 static Symbol *peekSym(int i){
     int idx = curr + i;
-    if (idx < 0) idx = 0;
     if (idx >= lexxedTable->curIdx) idx = lexxedTable->curIdx - 1;
-    return &lexxedTable->data[idx]; 
+    if (idx < 0) idx = 0;  // also guards an empty table (curIdx == 0)
+    return &lexxedTable->data[idx];
 }
 
 bool match(TokenType t){
-    if(errorInProgress || !lexxedTable || curr >= lexxedTable->curIdx) {
-        // Auto-fail and attempt recovery
-        return false;
-    }
+    if(errorInProgress || !lexxedTable) return false;
+    // past the end of the table counts as EOF, so EOF-guarded loops terminate
+    if(curr >= lexxedTable->curIdx) return t == END_OF_FILE;
     Symbol *s = peekSym(0);
     parserPrintf("[parser.c | %s: %d]: Matching %s (current: %s '%s' at line %d)\n",
                  __func__, __LINE__, tokenNames[t], tokenNames[s->token], s->lexeme ? s->lexeme : "", s->line);
     return s->token == t;
 }
+// Once one error at end of file is reported, every later "expected X" at EOF is
+// only a cascade of it: keep the error state but stay silent.
+static bool eofAlreadyReported(Symbol *s){
+    if(s->token != END_OF_FILE) return false;
+    if(eofReported){ errorInProgress = true; return true; }
+    eofReported = true;
+    return false;
+}
+
 void syntaxErrEOF(Symbol* s, TokenType expectedTok){
     if(errorInProgress) return;
+    if(eofAlreadyReported(s)) return;
+    errorInProgress = true;  // set first, so a failed fopen below cannot lose the error
+    errCount++;
     parserPrintf("====================================================\n");
     parserPrintf("SYNTAX ERROR (Unexpected EOF) detected in %s, line %d \n", sourcefile, s->line);
     parserPrintf("  -> Expected Token: %s (Type ID: %d)\n", tokenNames[expectedTok], expectedTok);
@@ -103,11 +116,12 @@ void syntaxErrEOF(Symbol* s, TokenType expectedTok){
         fprintf(errDump, "  -> Expected Token: %s (Type ID: %d)\n", tokenNames[expectedTok], expectedTok);
         fprintf(errDump, "====================================================\n");
     }
-    errorInProgress = true;  // Set flag to skip expect/match
-    errCount++;
 }
 void syntaxErr(Symbol *s, TokenType expectedTok){
     if(errorInProgress) return;
+    if(eofAlreadyReported(s)) return;
+    errorInProgress = true;  // set first, so a failed fopen below cannot lose the error
+    errCount++;
     parserPrintf("====================================================\n");
     parserPrintf("SYNTAX ERROR detected in %s, line %d \n", sourcefile, s->line);
     parserPrintf("  -> Received Token: %s (Type ID: %d)\n", tokenNames[(int)s->token], s->token);
@@ -127,11 +141,12 @@ void syntaxErr(Symbol *s, TokenType expectedTok){
         fprintf(errDump, "  -> Expected Token: %s (Type ID: %d)\n", tokenNames[expectedTok], expectedTok);
         fprintf(errDump, "====================================================\n");
     }
-    errorInProgress = true;  // Set flag to skip expect/match
-    errCount++;
 }
 void syntaxRuleErr(Symbol *s, Rule target){
     if(errorInProgress) return;
+    if(eofAlreadyReported(s)) return;
+    errorInProgress = true;  // set first, so a failed fopen below cannot lose the error
+    errCount++;
     parserPrintf("====================================================\n");
     parserPrintf("SYNTAX ERROR detected in %s, line %d \n", sourcefile, s->line);
     parserPrintf("  -> Received Token: %s (Type ID: %d)\n", tokenNames[(int)s->token], s->token);
@@ -151,15 +166,13 @@ void syntaxRuleErr(Symbol *s, Rule target){
         fprintf(errDump,"  -> Expected Encompassing Rule: %s (Type ID: %d)\n", getName(target), target);
         fprintf(errDump,"====================================================\n");
     }
-
-    errorInProgress = true;  // Set flag to skip expect/match
-    errCount++;
 }
 
 void consumeToNextSync(int startIdx){
     int depth = 0;
     while(curr < lexxedTable->curIdx){
         Symbol *s = &lexxedTable->data[curr];
+        if(s->token == END_OF_FILE) return;  // never step past EOF
         TokenType next = (curr + 1 < lexxedTable->curIdx) ? lexxedTable->data[curr + 1].token : END_OF_FILE;
 
         if(s->token == LBRACE) depth++;
@@ -182,7 +195,7 @@ bool matchOffset(TokenType t, int offset){
     parserPrintf("[parser.c | %s: %d]: Lookahead %d Token(s)\n", __func__, __LINE__, offset);
     TokenType tok = peekTok(offset);
     parserPrintf("[parser.c | %s: %d]: Found %s \n", __func__, __LINE__, tokenNames[tok]);
-    
+
     return tok == t;
 }
 
@@ -237,6 +250,8 @@ void expect(TokenType target){
 void synchronize(int startIdx, int blockDepth){
     unwindToLastSync(blockDepth);
     consumeToNextSync(startIdx);
+    // guarantee progress: if recovery consumed nothing, skip the offending token
+    if(curr == startIdx && peekTok(0) != END_OF_FILE) curr++;
     errorInProgress = false;
 }
 
@@ -282,11 +297,11 @@ static void parseBlock();
 
 
 
-
+//fix, main does recover properly
 static void parseProgram(){
     markRule(PROGRAM);
     int topDepth = getDepth();
-    while(match(IMPORT)){
+    while(match(IMPORT)){ 
         int startIdx = curr;
         parseImport();
         if(errorInProgress) synchronize(startIdx, topDepth);
@@ -299,11 +314,20 @@ static void parseProgram(){
     }
     
     expect(PROG_MAIN);
+    bool assumeLbrace = false;
     if(errorInProgress) {
-        synchronize(curr, topDepth);
-        if(match(PROG_MAIN)) expect(PROG_MAIN);
+        TokenType t = peekTok(0);
+        if(t == LBRACE) errorInProgress = false;  // phrase-level recovery: assume 'byahe'
+        else if(t == IF || t == WHILE || t == FOR || t == FOREACH || t == VARIABLE || t == CONST ||
+                t == IDENTIFIER || t == RETURN || t == BREAK || t == CONTINUE) {
+            errorInProgress = false;               // statements follow: assume 'byahe {'
+            assumeLbrace = true;
+        } else {
+            synchronize(curr, topDepth);
+            if(match(PROG_MAIN)) expect(PROG_MAIN);
+        }
     }
-    expect(LBRACE);
+    if(!assumeLbrace) expect(LBRACE);
     if(errorInProgress) {
         synchronize(curr, topDepth);
     }
@@ -345,7 +369,7 @@ static void parseDeclarationStmt(){
         parseVarDecl();
     }else if(match(CONST)){
         parseConstDecl();
-    } else syntaxErr(&lexxedTable->data[curr], VARIABLE);
+    } else syntaxErr(peekSym(0), VARIABLE);
     markRule(END_RULE);
 }
 
@@ -456,7 +480,7 @@ static void parseInlineStmt(){
         if(matchOffset(ASSIGN, 1) || matchOffset(Noise_AY, 1) || matchOffset(LBRACKET, 1)) parseAssignStmt();
         else if(matchOffset(LPAREN, 1) || matchOffset(Noise_NG, 1)) parseCallStmt();
         //hard to imply which one the user wants to call, so default to assign
-        else syntaxErr(&lexxedTable->data[curr], ASSIGN);
+        else syntaxErr(peekSym(0), ASSIGN);
     } else if(match(VARIABLE) || match(CONST)){
         parseDeclarationStmt();
     } else {
@@ -535,7 +559,7 @@ static void parseKeywordStmt(){
     else if(match(BREAK)) parseBreakStmt();
     else if(match(CONTINUE)) parseContinueStmt();
     //throw error as this is full default descending from inline statement (rogue <expr>, etc.)
-    else  syntaxRuleErr(&lexxedTable->data[curr], KEYWORD_STMT);
+    else  syntaxRuleErr(peekSym(0), KEYWORD_STMT);
     markRule(END_RULE);
 }
 
@@ -568,7 +592,7 @@ static void parseAssignStmt(){
     }
     if(match(ASSIGN)) expect(ASSIGN);
     else if(match(Noise_AY)) expect(Noise_AY);
-    else syntaxErr(&lexxedTable->data[curr], ASSIGN);
+    else syntaxErr(peekSym(0), ASSIGN);
     parseValue();
     markRule(END_RULE);
 }
@@ -635,7 +659,7 @@ static void parseRelOp(){
         expect(Rel_L);
     } else if(match(Rel_LEQ)){
         expect(Rel_LEQ);
-    } else syntaxRuleErr(&lexxedTable->data[curr], REL_OP);
+    } else syntaxRuleErr(peekSym(0), REL_OP);
     markRule(END_RULE);
 }
 
@@ -738,7 +762,7 @@ static void parseLiteral(){
         expect(T_FALSE);
     } else if(match(T_NULL)) {
         expect(T_NULL);
-    } else syntaxRuleErr(&lexxedTable->data[curr], LITERAL);
+    } else syntaxRuleErr(peekSym(0), LITERAL);
     markRule(END_RULE);
 }
 
@@ -791,6 +815,7 @@ static void parseArgList(){
 static void parseBlock(){
     if(errorInProgress) return;
     expectRule(LBRACE, BLOCK);
+    if(errorInProgress) return;  // no '{': let the enclosing statement recover
     int stmtDepth = getDepth();
     while(!match(RBRACE) && !match(END_OF_FILE) && !match(PROG_END)) {
         int startIdx = curr;

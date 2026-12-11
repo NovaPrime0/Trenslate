@@ -1,0 +1,9 @@
+# Missing ';' after a declaration. The next statement must still parse.
+# EXPECT line 6: got VARIABLE, want LINE_END
+
+byahe {
+    bagahe x = 1
+    bagahe y = 2;
+    y = x + y;
+    dulo;
+}

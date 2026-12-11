@@ -1,0 +1,25 @@
+# Declarations: variables, constants, every literal type, arrays, 'ay' form
+daan "istasyon.h";
+daan "sistema_tren.h";
+
+byahe {
+    bagahe walangHalaga;
+    bagahe bilang = 120;
+    bagahe porsyento = 24.50;
+    bagahe mensahe = "Maligayang Pagsakay!";
+    bagahe klase = 'A';
+    bagahe bukas = TRUE;
+    bagahe sarado = FALSE;
+    bagahe wala = exit;
+    bagahe pasahero ay 25;
+    laging MAX_KAPASIDAD = 500;
+    laging PANGALAN ay "LRT-1";
+
+    # arrays: sized, unsized, multi-dimensional, nested literals, empty
+    bagahe upuan[10];
+    bagahe ruta[] = ["Baclaran", "EDSA", "Libertad"];
+    bagahe mapa[2][3] = [[1, 2, 3], [4, 5, 6]];
+    bagahe blanko = [];
+    laging PAMASAHE[3] = [15, 20, 25];
+    dulo;
+}

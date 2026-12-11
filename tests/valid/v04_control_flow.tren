@@ -1,0 +1,44 @@
+# Control flow: if / else-if / else, while, for (with and without 'mula'),
+# foreach (with and without 'sa'), break, continue, nesting, empty blocks
+byahe {
+    bagahe x = 5;
+    sakali (x > 3) {
+        x = 1;
+    }
+    sakali (x == 1) {
+        x = 2;
+    } liko {
+        x = 3;
+    }
+    sakali (x > 40) {
+        x = 0;
+    } liko sakali (x >= 20) {
+        x = 1;
+    } liko sakali (x ay < 10) {
+        x = 2;
+    } liko {
+        x = 3;
+    }
+    habang (x < 10) {
+        x = x + 1;
+        sakali (x == 5) {
+            tuloy;
+        }
+        sakali (x == 8) {
+            hinto;
+        }
+    }
+    hakbang (i mula 1 hanggang 10) {
+        hakbang (j 0 hanggang i) {
+            habang (FALSE) { }
+        }
+    }
+    bawat (ruta sa rutaListahan) {
+        announce ng ruta;
+    }
+    bawat (r rutaListahan) {
+        sakali (r == "EDSA") { hinto; }
+    }
+    sakali (TRUE) { }
+    dulo;
+}

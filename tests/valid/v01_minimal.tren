@@ -1,0 +1,4 @@
+# Smallest valid program: an empty main block with 'dulo;'
+byahe {
+    dulo;
+}

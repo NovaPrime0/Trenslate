@@ -1,0 +1,14 @@
+# 'sakali' and 'liko' followed by a statement instead of a '{' block.
+# The statement after each error must still be parsed normally.
+# EXPECT line 7: got IDENTIFIER, want LBRACE
+# EXPECT line 10: got IDENTIFIER, want LBRACE
+
+byahe {
+    sakali (TRUE) announce("oo");
+    bagahe x = 1;
+    sakali (x > 0) {
+    } liko announce("hindi");
+    x = x + ;
+    dulo;
+}
+# EXPECT line 11: got LINE_END, want <LITERAL>

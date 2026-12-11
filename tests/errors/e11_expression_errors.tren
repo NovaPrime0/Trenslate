@@ -1,0 +1,17 @@
+# Malformed expressions, and an expression used as a statement.
+# EXPECT line 10: got LINE_END, want <LITERAL>
+# EXPECT line 11: got LINE_END, want <LITERAL>
+# EXPECT line 12: got Rel_G, want <LITERAL>
+# EXPECT line 13: got RPAREN, want <LITERAL>
+# EXPECT line 14: got Lit_INT, want <KEYWORD_STMT>
+# EXPECT line 15: got IDENTIFIER, want ASSIGN
+
+byahe {
+    x = ;
+    x = 1 + ;
+    sakali (x > > 3) { }
+    y = (x + ) * 2;
+    5;
+    x;
+    dulo;
+}

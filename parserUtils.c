@@ -174,6 +174,10 @@ bool isSync(Symbol* s, TokenType lookahead){
         case RBRACE: return true;
         case PROG_END: return true;
         case END_OF_FILE: return true;
+        //top-level starters
+        case PROG_MAIN: return true;
+        case FUNCTION: return true;
+        case IMPORT: return true;
 
 
         case IDENTIFIER: 

@@ -1,0 +1,14 @@
+# A for loop missing 'hanggang'; a foreach missing its loop variable.
+# EXPECT line 7: got Lit_INT, want For_LIM
+# EXPECT line 10: got Noise_SA, want IDENTIFIER
+
+byahe {
+    bagahe lista = [1, 2, 3];
+    hakbang (i mula 1 3) {
+        announce ng i;
+    }
+    bawat (sa lista) {
+        announce ng lista;
+    }
+    dulo;
+}

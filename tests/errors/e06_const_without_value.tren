@@ -1,0 +1,9 @@
+# A constant declared without a value ('laging' needs '=' or 'ay').
+# EXPECT line 6: got LINE_END, want ASSIGN
+
+byahe {
+    laging A = 1;
+    laging LIMIT;
+    laging B ay 2;
+    dulo;
+}

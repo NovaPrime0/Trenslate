@@ -1,0 +1,69 @@
+# Test file for Error Recovery Testing
+# This file intentionally contains syntax errors to test the parser's synchronization logic.
+
+byahe {
+    # [Declaration Statement] - Variable & Constant Declarations
+    bagahe distansya;
+    laging BASE_FARE = 15;
+
+    # [Assignment Statements] - Declaration with Assignment
+    bagahe pasahero = 25;
+
+    # [Assignment Statements] - Simple Assignment
+    distansya = 12;
+
+    # [Assignment Statements] - Assignment with Expression
+    bagahe kabuuan = BASE_FARE + (distansya - 5) * 2;
+
+    # [Input Statement] (at least 1)
+    bagahe bayad = tap("Ipasok ang bayad ");
+    kuha ng bayad;
+
+    # [Output Statements] - Print String
+    announce("Maligayang pagdating sa Trenslate!");
+
+    # [Output Statements] - Print with Formatting
+    announce("Pamasahe para sa %d km ay %d", distansya, kabuuan);
+
+    # [Output Statements] - Print with Multiple Arguments
+    announce("Pasahero ", pasahero, " Kabuuan ", kabuuan);
+
+    # [Conditional Statement] - If
+    sakali (pasahero > 20) {
+        announce("Maraming pasahero.");
+    }
+
+    # [Conditional Statement] - If-Else
+    sakali (bayad >= kabuuan) {
+        announce("Sapat ang bayad.");
+    } liko {
+        announce("Kulang ang bayad.");
+    }
+
+    # [Conditional Statement] - If-Else-If
+    sakali (pasahero > 40) {
+        announce("Siksikan na sa tren.");
+    } liko sakali (pasahero >= 20) {
+        announce("Katamtaman ang dami ng pasahero.");
+    } liko {
+        announce("Maluwag pa sa tren.");
+    }
+
+    # --- START OF INTENTIONAL SYNTAX ERROR SECTION ---
+    # We break the structure here to force synchronization.
+    hakbang (istasyon mula 1 hanggang 3) {
+        bagahe ikot = 0;
+        habang (ikot < 2) {
+            ikot = ikot + 1;
+            sakali (ikot == 2) {
+                tuloy; 
+            # ERROR: Missing '}' here, causing parser to get confused on structure termination.
+            # The parser should skip this missing block and continue processing the next statement.
+        }
+    }
+    
+    # We omit 'dulo;' here, forcing the parser to sync past the expected end of the loop/block structure.
+    # If sync works, it should skip the error and find the closing '}' gracefully.
+
+}
+<EOF>

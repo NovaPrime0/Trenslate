@@ -1,0 +1,10 @@
+# 'byahe' is missing before the main block. The parser should assume it and
+# keep going (this case used to hang the parser).
+# EXPECT line 7: got LBRACE, want PROG_MAIN
+
+daan "istasyon.h";
+
+{
+    bagahe x = 1;
+    dulo;
+}

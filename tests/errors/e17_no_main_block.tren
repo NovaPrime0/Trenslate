@@ -1,0 +1,7 @@
+# No main block at all: statements at the top level.
+# EXPECT line 6: got VARIABLE, want PROG_MAIN
+# EXPECT line 7: got EOF, want PROG_END
+
+daan "istasyon.h";
+bagahe x = 1;
+x = x + 1;

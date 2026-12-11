@@ -1,0 +1,23 @@
+# Expressions: every precedence level, unary, power, grouping,
+# relational (with and without 'ay'), logical, indexing, calls
+byahe {
+    bagahe a = 1 + 2 - 3;
+    bagahe b = 4 * 5 / 6 // 7 % 8;
+    bagahe c = 2 ** 3 ** 2;
+    bagahe d = -a + -(b * c);
+    bagahe e = !TRUE;
+    bagahe f = ((a + b) * (c - d)) / 2;
+    bagahe g = a > b && b >= c || c < d && d <= e;
+    bagahe h = a == b || a != c;
+    bagahe i = a ay > b;
+    bagahe j = upuan[0] + mapa[1][2];
+    bagahe k = kwenta(a, b) * 2;
+    bagahe l = tap("Ipasok ");
+    bagahe m = - - a;
+    bagahe n = !(a > b) && !e;
+    a = a + 1;
+    a ay a * 2;
+    upuan[0] = 1;
+    mapa[1][2] = upuan[0] + 1;
+    dulo;
+}
